@@ -1,0 +1,32 @@
+# Scheme: Training camp
+# High-volume athletic conditioning, recovery, and nutrition with 9 hours of sleep.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP    bed.double.fill                      #5B6C8F
+@activity ROUTINE  fork.knife                           #A0A0A0
+@activity TRAINING figure.run                           #FF3B30
+@activity STRENGTH figure.strengthtraining.traditional  #FF9500
+@activity RECOVERY figure.cooldown                      #34C759
+@activity LEISURE  book.fill                            #5856D6
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-07:00  SLEEP
+MON-SUN      07:00-08:00  ROUTINE
+MON-SAT      08:00-11:00  TRAINING
+MON-SAT      11:00-12:30  RECOVERY
+MON-SUN      12:30-14:00  ROUTINE
+MON-SUN      14:00-15:00  SLEEP
+MON-FRI      15:00-17:00  STRENGTH
+MON-FRI      17:00-18:30  RECOVERY
+MON-SUN      18:30-20:00  ROUTINE
+MON-SUN      20:00-22:00  LEISURE
+MON-SUN      22:00-23:00  ROUTINE
+MON-SUN      23:00-24:00  SLEEP
+
+# Saturday Afternoon (Half Rest)
+SAT          15:00-18:30  LEISURE
+
+# Sunday (Full Rest Day)
+SUN          08:00-12:30  LEISURE
+SUN          15:00-18:30  RECOVERY
+

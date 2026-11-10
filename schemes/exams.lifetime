@@ -1,0 +1,32 @@
+# Scheme: Exams
+# Intensive revision and exam preparation schedule with regular breaks and 8 hours of sleep.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP    bed.double.fill       #5B6C8F
+@activity ROUTINE  checklist             #A0A0A0
+@activity REVISION brain.head.profile    #AF52DE
+@activity EXAM     pencil.and.ruler.fill #FF3B30
+@activity WALK     figure.walk           #34C759
+@activity LEISURE  sparkles              #FF9500
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-07:00  SLEEP
+MON-SUN      07:00-08:00  ROUTINE
+MON-FRI      08:00-11:30  REVISION
+MON-FRI      11:30-12:30  WALK
+MON-SUN      12:30-13:30  ROUTINE
+MON-FRI      13:30-17:00  REVISION
+MON-FRI      17:00-18:00  WALK
+MON-FRI      18:00-19:30  ROUTINE
+MON-FRI      19:30-21:30  REVISION
+MON-FRI      21:30-23:00  LEISURE
+MON-SUN      23:00-24:00  SLEEP
+
+# Weekend
+SAT-SUN      08:00-11:30  REVISION
+SAT-SUN      11:30-12:30  WALK
+SAT-SUN      13:30-16:30  REVISION
+SAT-SUN      16:30-18:00  WALK
+SAT-SUN      18:00-19:30  ROUTINE
+SAT-SUN      19:30-23:00  LEISURE
+

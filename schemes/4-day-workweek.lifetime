@@ -1,0 +1,37 @@
+# Scheme: 4-day workweek
+# Mon-Thu focused 9-hour workdays with a 3-day weekend. 8 hours of sleep daily.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP    bed.double.fill       #5B6C8F
+@activity ROUTINE  checklist             #A0A0A0
+@activity WORK     briefcase.fill        #0A84FF
+@activity EXERCISE figure.run            #32D74B
+@activity LEISURE  sparkles              #FFD60A
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-07:00  SLEEP
+MON-SUN      07:00-08:00  ROUTINE
+MON-THU      08:00-12:30  WORK
+MON-THU      12:30-13:30  ROUTINE
+MON-THU      13:30-18:00  WORK
+MON-THU      18:00-19:00  EXERCISE
+MON-THU      19:00-20:30  ROUTINE
+MON-THU      20:30-23:00  LEISURE
+MON-SUN      23:00-24:00  SLEEP
+
+# Friday (Day Off)
+FRI          08:00-10:00  EXERCISE
+FRI          10:00-12:30  LEISURE
+FRI          12:30-14:00  ROUTINE
+FRI          14:00-18:00  LEISURE
+FRI          18:00-20:00  ROUTINE
+FRI          20:00-23:00  LEISURE
+
+# Weekend
+SAT-SUN      08:00-10:00  EXERCISE
+SAT-SUN      10:00-13:00  LEISURE
+SAT-SUN      13:00-14:30  ROUTINE
+SAT-SUN      14:30-18:00  LEISURE
+SAT-SUN      18:00-20:00  ROUTINE
+SAT-SUN      20:00-23:00  LEISURE
+

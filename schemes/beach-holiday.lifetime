@@ -1,0 +1,21 @@
+# Scheme: Beach holiday
+# Relaxing seaside getaway with leisurely mornings, beach time, walks, and 9 hours of sleep.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP    bed.double.fill       #5B6C8F
+@activity ROUTINE  fork.knife            #A0A0A0
+@activity BEACH    sun.max.fill          #FF9500
+@activity WALK     figure.walk           #34C759
+@activity LEISURE  wineglass.fill        #AF52DE
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-08:00  SLEEP
+MON-SUN      08:00-09:30  ROUTINE
+MON-SUN      09:30-13:00  BEACH
+MON-SUN      13:00-14:30  ROUTINE
+MON-SUN      14:30-15:30  SLEEP
+MON-SUN      15:30-18:00  BEACH
+MON-SUN      18:00-19:30  WALK
+MON-SUN      19:30-21:30  ROUTINE
+MON-SUN      21:30-24:00  LEISURE
+

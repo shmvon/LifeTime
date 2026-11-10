@@ -1,0 +1,30 @@
+# Scheme: Unemployed
+# Structured job search, upskilling, personal projects, daily fitness, and 8 hours of sleep.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP       bed.double.fill       #5B6C8F
+@activity ROUTINE     checklist             #A0A0A0
+@activity JOBSEARCH   envelope.open.fill    #007AFF
+@activity UPSKILLING  laptopcomputer        #5856D6
+@activity EXERCISE    figure.run            #34C759
+@activity LEISURE     sparkles              #FF9500
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-07:00  SLEEP
+MON-SUN      07:00-08:30  ROUTINE
+MON-FRI      08:30-11:30  JOBSEARCH
+MON-FRI      11:30-12:30  EXERCISE
+MON-SUN      12:30-13:30  ROUTINE
+MON-FRI      13:30-16:30  UPSKILLING
+MON-FRI      16:30-18:00  JOBSEARCH
+MON-FRI      18:00-19:30  ROUTINE
+MON-FRI      19:30-23:00  LEISURE
+MON-SUN      23:00-24:00  SLEEP
+
+# Weekend
+SAT-SUN      08:30-10:30  EXERCISE
+SAT-SUN      10:30-12:30  LEISURE
+SAT-SUN      13:30-18:00  LEISURE
+SAT-SUN      18:00-19:30  ROUTINE
+SAT-SUN      19:30-23:00  LEISURE
+

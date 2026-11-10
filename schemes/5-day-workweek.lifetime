@@ -1,0 +1,32 @@
+# Scheme: 5-day workweek
+# Traditional Monday-Friday workday schedule with commute and daily 8 hours of sleep.
+
+# Activities: @activity <NAME> <SF_SYMBOL> <HEX_COLOR>
+@activity SLEEP    bed.double.fill       #5B6C8F
+@activity ROUTINE  checklist             #A0A0A0
+@activity COMMUTE  car.fill              #D9B26F
+@activity WORK     briefcase.fill        #4C8BF5
+@activity EXERCISE figure.run            #5CB85C
+@activity LEISURE  cup.and.saucer.fill   #F0AD4E
+
+# Schedule entries: <DAYS> <START>-<END> <ACTIVITY>
+MON-SUN      00:00-07:00  SLEEP
+MON-SUN      07:00-08:00  ROUTINE
+MON-FRI      08:00-09:00  COMMUTE
+MON-FRI      09:00-12:30  WORK
+MON-FRI      12:30-13:30  ROUTINE
+MON-FRI      13:30-17:00  WORK
+MON-FRI      17:00-18:00  COMMUTE
+MON-FRI      18:00-19:30  EXERCISE
+MON-FRI      19:30-21:00  ROUTINE
+MON-FRI      21:00-23:00  LEISURE
+MON-SUN      23:00-24:00  SLEEP
+
+# Weekend
+SAT-SUN      08:00-10:00  EXERCISE
+SAT-SUN      10:00-13:00  LEISURE
+SAT-SUN      13:00-14:30  ROUTINE
+SAT-SUN      14:30-18:00  LEISURE
+SAT-SUN      18:00-20:00  ROUTINE
+SAT-SUN      20:00-23:00  LEISURE
+
