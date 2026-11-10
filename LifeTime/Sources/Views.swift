@@ -37,6 +37,10 @@ struct PopoverView: View {
         .frame(width: isExpanded ? (selectedTab == .week ? 490 : 360) : 330)
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
+        .onAppear {
+            // Don't let the focus field grab the cursor when the popover opens.
+            DispatchQueue.main.async { NSApp.keyWindow?.makeFirstResponder(nil) }
+        }
         .animation(.easeInOut(duration: 0.22), value: isExpanded)
         .animation(.easeInOut(duration: 0.18), value: selectedTab)
     }
@@ -132,7 +136,7 @@ struct PopoverView: View {
         .padding(.horizontal, 4)
     }
 
-    // Productivity Quick Timer for 5, 10, 15, and 20 minute tasks
+    // Productivity timer (30m/1h/2h/5h/∞); also keeps the Mac awake while running
     private var productivityTimerBar: some View {
         HStack(spacing: 6) {
             Image(systemName: "timer")
@@ -155,9 +159,9 @@ struct PopoverView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
 
-                ForEach([5, 10, 15, 20], id: \.self) { mins in
-                    Button("\(mins)m") {
-                        prodTimer.start(minutes: mins)
+                ForEach([("30m", 30), ("1h", 60), ("2h", 120), ("5h", 300), ("∞", 0)], id: \.0) { label, mins in
+                    Button(label) {
+                        if mins == 0 { prodTimer.startInfinite() } else { prodTimer.start(minutes: mins) }
                     }
                     .buttonStyle(.borderless)
                     .font(.system(size: 10, weight: .medium, design: .rounded))
@@ -167,6 +171,7 @@ struct PopoverView: View {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(Color.secondary.opacity(0.12))
                     )
+                    .help(mins == 0 ? "Keep awake until stopped" : "Timer + keep Mac awake for \(label)")
                 }
             }
 
@@ -194,8 +199,9 @@ struct PopoverView: View {
                 .padding(.vertical, 2)
                 .background(
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(nsColor: .textBackgroundColor).opacity(0.7))
+                        .fill(Color.secondary.opacity(0.08))
                 )
+                .onSubmit { NSApp.keyWindow?.makeFirstResponder(nil) }
 
             if !focusTarget.targetText.isEmpty {
                 Button(action: {
@@ -504,6 +510,7 @@ struct WeekScheduleView: View {
                                 .lineLimit(1)
                             }
                             .frame(width: 58, height: 20)
+                            .help(block?.activityName ?? "")
                         }
                     }
                 }
