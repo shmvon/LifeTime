@@ -2,7 +2,11 @@ import SwiftUI
 
 @main
 struct LifeTimeApp: App {
-    @StateObject private var store = SchemeStore()
+    @StateObject private var store = SchemeStore.shared
+
+    init() {
+        DispatchQueue.main.async { StatusItemMenu.shared.install(store: SchemeStore.shared) }
+    }
     @StateObject private var clock = ClockManager()
     @StateObject private var prodTimer = ProductivityTimerManager()
     @StateObject private var focusTarget = FocusTargetManager()

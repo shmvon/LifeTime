@@ -9,6 +9,7 @@ public struct SchemeItem: Identifiable, Hashable {
 }
 
 public final class SchemeStore: ObservableObject {
+    public static let shared = SchemeStore()
     @Published public var availableSchemes: [SchemeItem] = []
     @Published public var activeSchemeId: String = "healthy-lifestyle"
     @Published public var currentScheme: Scheme?

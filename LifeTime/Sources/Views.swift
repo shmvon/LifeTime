@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ServiceManagement
 
 struct PopoverView: View {
     @ObservedObject var store: SchemeStore
@@ -10,6 +11,7 @@ struct PopoverView: View {
     @State private var isExpanded: Bool = false
     @State private var selectedTab: Tab = .day
     @State private var expandedHeight: CGFloat = 280
+    @State private var clickMonitor: Any?
 
     enum Tab: String, CaseIterable {
         case day = "Day"
@@ -31,18 +33,43 @@ struct PopoverView: View {
                 heightDragHandle
             }
 
-            Divider()
-            footerBar
         }
-        .frame(width: isExpanded ? (selectedTab == .week ? 490 : 360) : 330)
+        .frame(width: isExpanded ? (selectedTab == .week ? 490 : 390) : 390)
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
+        .contextMenu {
+            Button("Edit Scheme") { openEditSchemeDialog() }
+            Button("New Scheme") { openNewSchemeDialog() }
+            Divider()
+            Toggle("Launch at login", isOn: Binding(get: { LaunchAtLogin.isEnabled }, set: { _ in LaunchAtLogin.toggle() }))
+            Divider()
+            Button("Quit") { NSApplication.shared.terminate(nil) }
+        }
         .onAppear {
             // Don't let the focus field grab the cursor when the popover opens.
             DispatchQueue.main.async { NSApp.keyWindow?.makeFirstResponder(nil) }
+            installClickAwayMonitor()
         }
+        .onDisappear { removeClickAwayMonitor() }
         .animation(.easeInOut(duration: 0.22), value: isExpanded)
         .animation(.easeInOut(duration: 0.18), value: selectedTab)
+    }
+
+    // Clicking anywhere outside the text field removes its cursor.
+    private func installClickAwayMonitor() {
+        removeClickAwayMonitor()
+        clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+            if let window = event.window, let editor = window.firstResponder as? NSTextView, editor.isFieldEditor {
+                let p = editor.convert(event.locationInWindow, from: nil)
+                if !editor.bounds.contains(p) { window.makeFirstResponder(nil) }
+            }
+            return event
+        }
+    }
+
+    private func removeClickAwayMonitor() {
+        if let m = clickMonitor { NSEvent.removeMonitor(m) }
+        clickMonitor = nil
     }
 
     // Header with readable scheme display name and switcher
@@ -66,9 +93,14 @@ struct PopoverView: View {
                 }
                 Divider()
                 Button(action: {
+                    openEditSchemeDialog()
+                }) {
+                    Label("Edit Scheme", systemImage: "pencil")
+                }
+                Button(action: {
                     openNewSchemeDialog()
                 }) {
-                    Label("New Scheme...", systemImage: "plus")
+                    Label("New Scheme", systemImage: "plus")
                 }
             } label: {
                 HStack(spacing: 4) {
@@ -136,7 +168,7 @@ struct PopoverView: View {
         .padding(.horizontal, 4)
     }
 
-    // Productivity timer (30m/1h/2h/5h/∞); also keeps the Mac awake while running
+    // Productivity timer (5m to 5h, or ∞); also keeps the Mac awake while running
     private var productivityTimerBar: some View {
         HStack(spacing: 6) {
             Image(systemName: "timer")
@@ -159,7 +191,7 @@ struct PopoverView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
 
-                ForEach([("30m", 30), ("1h", 60), ("2h", 120), ("5h", 300), ("∞", 0)], id: \.0) { label, mins in
+                ForEach([("5m", 5), ("10m", 10), ("15m", 15), ("20m", 20), ("30m", 30), ("1h", 60), ("2h", 120), ("5h", 300), ("∞", 0)], id: \.0) { label, mins in
                     Button(label) {
                         if mins == 0 { prodTimer.startInfinite() } else { prodTimer.start(minutes: mins) }
                     }
@@ -192,7 +224,7 @@ struct PopoverView: View {
                 .font(.caption2)
                 .foregroundColor(.secondary)
 
-            TextField("e.g. Write chapter 2...", text: $focusTarget.targetText)
+            TextField("e.g. Write chapter 2", text: $focusTarget.targetText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11))
                 .padding(.horizontal, 6)
@@ -286,26 +318,6 @@ struct PopoverView: View {
         )
     }
 
-    private var footerBar: some View {
-        HStack {
-            Button("Edit Scheme...") {
-                openEditSchemeDialog()
-            }
-            .buttonStyle(.borderless)
-            .font(.caption)
-
-            Spacer()
-
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
-            }
-            .buttonStyle(.borderless)
-            .font(.caption)
-            .foregroundColor(.secondary)
-        }
-        .padding(.top, 2)
-    }
-
     private func formatRemaining(_ minutes: Int) -> String {
         let h = minutes / 60
         let m = minutes % 60
@@ -318,7 +330,12 @@ struct PopoverView: View {
         }
     }
 
-    private func openEditSchemeDialog() {
+    private func openEditSchemeDialog() { SchemeDialogs.edit(store: store) }
+    private func openNewSchemeDialog() { SchemeDialogs.new(store: store) }
+}
+
+enum SchemeDialogs {
+    static func edit(store: SchemeStore) {
         let schemeText = store.currentSchemeText()
         let schemeId = store.activeSchemeId
 
@@ -373,7 +390,7 @@ struct PopoverView: View {
         }
     }
 
-    private func openNewSchemeDialog() {
+    static func new(store: SchemeStore) {
         let alert = NSAlert()
         alert.icon = nil
         alert.messageText = "Create New Scheme"
@@ -391,7 +408,7 @@ struct PopoverView: View {
             let name = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !name.isEmpty {
                 store.createNewScheme(fileName: name, templateContent: SchemeTemplates.baselineNewScheme)
-                openEditSchemeDialog()
+                edit(store: store)
             }
         }
     }
@@ -464,6 +481,20 @@ struct DayScheduleView: View {
 struct WeekScheduleView: View {
     @ObservedObject var store: SchemeStore
     @ObservedObject var clock: ClockManager
+    @State private var hoverDay: DayOfWeek?
+    @State private var hoverHour: Int?
+    @State private var hoverWork: DispatchWorkItem?
+
+    private func hoverChanged(_ inside: Bool, _ d: DayOfWeek, _ h: Int) {
+        hoverWork?.cancel()
+        if inside {
+            let w = DispatchWorkItem { hoverDay = d; hoverHour = h }
+            hoverWork = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: w)
+        } else if hoverDay == d && hoverHour == h {
+            hoverDay = nil; hoverHour = nil
+        }
+    }
 
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
@@ -510,9 +541,23 @@ struct WeekScheduleView: View {
                                 .lineLimit(1)
                             }
                             .frame(width: 58, height: 20)
-                            .help(block?.activityName ?? "")
+                            .onHover { hoverChanged($0, d, h) }
+                            .overlay(alignment: d == .mon ? .leading : (d == .sun ? .trailing : .center)) {
+                                if hoverDay == d && hoverHour == h, let name = block?.activityName {
+                                    Text(name)
+                                        .font(.system(size: 11, weight: .medium))
+                                        .fixedSize()
+                                        .padding(.horizontal, 6).padding(.vertical, 3)
+                                        .background(RoundedRectangle(cornerRadius: 4).fill(Color(nsColor: .windowBackgroundColor)))
+                                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.4), lineWidth: 0.5))
+                                        .shadow(radius: 2)
+                                        .offset(y: h < 2 ? 24 : -24)
+                                        .allowsHitTesting(false)
+                                }
+                            }
                         }
                     }
+                    .zIndex(hoverHour == h ? 1 : 0)
                 }
             }
             .padding(.horizontal, 4)
@@ -557,4 +602,61 @@ struct StatsScheduleView: View {
             .padding(.vertical, 2)
         }
     }
+}
+
+// Launch at login via the system login-item service
+enum LaunchAtLogin {
+    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+
+    static func toggle() {
+        do {
+            if isEnabled { try SMAppService.mainApp.unregister() }
+            else { try SMAppService.mainApp.register() }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not change launch at login"
+            alert.informativeText = error.localizedDescription
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+    }
+}
+
+// Right-click on the menu bar icon shows the same actions
+final class StatusItemMenu: NSObject {
+    static let shared = StatusItemMenu()
+    var store: SchemeStore?
+    private var monitor: Any?
+
+    func install(store: SchemeStore) {
+        self.store = store
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { [weak self] event in
+            guard let self = self, let window = event.window,
+                  String(describing: type(of: window)).contains("StatusBar"),
+                  let view = window.contentView else { return event }
+            NSMenu.popUpContextMenu(self.makeMenu(), with: event, for: view)
+            return nil
+        }
+    }
+
+    private func makeMenu() -> NSMenu {
+        let menu = NSMenu()
+        for (title, sel) in [("Edit Scheme", #selector(edit)), ("New Scheme", #selector(newScheme))] {
+            let item = NSMenuItem(title: title, action: sel, keyEquivalent: ""); item.target = self; menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        let login = NSMenuItem(title: "Launch at login", action: #selector(toggleLogin), keyEquivalent: "")
+        login.target = self
+        login.state = LaunchAtLogin.isEnabled ? .on : .off
+        menu.addItem(login)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"); quit.target = self; menu.addItem(quit)
+        return menu
+    }
+
+    @objc private func edit() { if let s = store { SchemeDialogs.edit(store: s) } }
+    @objc private func newScheme() { if let s = store { SchemeDialogs.new(store: s) } }
+    @objc private func toggleLogin() { LaunchAtLogin.toggle() }
+    @objc private func quit() { NSApplication.shared.terminate(nil) }
 }
